@@ -1,0 +1,52 @@
+# Render Blueprint — Backend tout-en-un Node.js / Express + WebSocket + Prisma (Supabase)
+# Déployez ce fichier depuis Render Dashboard -> New -> Blueprint.
+
+services:
+  - type: web
+    name: apexflow-backend
+    runtime: node
+    plan: starter
+    region: frankfurt
+    buildCommand: npm ci && npm run build:render
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: BACKEND_ONLY
+        value: "true"
+      # URL Supabase Transaction Pooler (port 6543, avec ?pgbouncer=true&connection_limit=1)
+      - key: DATABASE_URL
+        sync: false
+      # URL Supabase Direct Connection (port 5432, utilisée pour prisma db push / migrate)
+      - key: DIRECT_URL
+        sync: false
+      # Secret mono-utilisateur exigé en Bearer token et lors du handshake WebSocket
+      - key: API_ACCESS_KEY
+        generateValue: true
+      # Origine exacte du frontend Vercel (ex: https://mon-apexflow.vercel.app)
+      # Plusieurs origines possibles séparées par des virgules.
+      - key: FRONTEND_ORIGIN
+        sync: false
+      # Alertes Telegram automatisées (optionnel — jamais préfixées VITE_)
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      # URL optionnelle du microservice Python FastAPI quantitatif (vide = moteur Node intégré)
+      - key: PYTHON_QUANT_URL
+        sync: false
+
+# ---------------------------------------------------------------------------
+# Optionnel : Microservice quantitatif Python FastAPI (décommenter si souhaité)
+# ---------------------------------------------------------------------------
+#  - type: web
+#    name: apexflow-python-quant
+#    runtime: python
+#    rootDir: services/python-quant
+#    plan: starter
+#    region: frankfurt
+#    buildCommand: pip install -r requirements.txt
+#    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+#    healthCheckPath: /health

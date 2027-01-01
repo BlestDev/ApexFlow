@@ -1,0 +1,27 @@
+services:
+  orchestrator-node:
+    build: .
+    container_name: apexflow-orchestrator
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - PYTHON_QUANT_URL=http://quant-python:8001
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN:-}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+    depends_on:
+      - quant-python
+    volumes:
+      - apexflow_data:/app/data
+    restart: unless-stopped
+
+  quant-python:
+    build: ./services/python-quant
+    container_name: apexflow-python-quant
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+
+volumes:
+  apexflow_data:

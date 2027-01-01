@@ -1,0 +1,172 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model OrchestratorSetting {
+  id                      String   @id @default("default")
+  horizon                 String   @default("MTF_H4_M5")
+  minConfluenceScore      Int      @default(72)
+  defaultRiskPct          Float    @default(1.0)
+  defaultLeverage         Int      @default(10)
+  autoPaperExecution      Boolean  @default(false)
+  orderValidationMode     String   @default("MANUAL")
+  manualOrderUx           String   @default("QUEUE")
+  telegramDispatchMode    String   @default("MANUAL")
+  telegramCoupling        String   @default("INDEPENDENT")
+  marketScope             String   @default("EXPANDED_28")
+  autoTelegramAlerts      Boolean  @default(true)
+  telegramCooldownMinutes Int      @default(5)
+  telegramMarkets         String[] @default(["CRYPTO", "FOREX"])
+  telegramHorizons        String[] @default(["SCALP_M1_M5", "INTRADAY_M15_H1", "MTF_H4_M5"])
+  minSignalGrade          String   @default("A")
+  pythonQuantEnabled      Boolean  @default(false)
+  updatedAt               DateTime @updatedAt
+}
+
+model PaperAccount {
+  id                 String   @id @default("default")
+  balanceUsd         Float    @default(100000)
+  startingBalanceUsd Float    @default(100000)
+  peakEquityUsd      Float    @default(100000)
+  maxDrawdownPct     Float    @default(0)
+  updatedAt          DateTime @updatedAt
+}
+
+model PaperPosition {
+  id              String   @id
+  symbol          String
+  assetClass      String
+  side            String
+  entryPrice      Float
+  markPrice       Float
+  quantity        Float
+  notionalUsd     Float
+  leverage        Int
+  marginUsd       Float
+  stopLoss        Float
+  takeProfit      Float
+  tp1             Float?
+  unrealizedPnlUsd Float   @default(0)
+  unrealizedPnlPct Float   @default(0)
+  riskReward      Float
+  confluenceScore Int
+  horizon         String
+  source          String
+  validationMode  String
+  pillarSnapshot  Json?
+  triggers        String[] @default([])
+  reason          String
+  breakEvenMoved  Boolean  @default(false)
+  openedAt        BigInt
+
+  @@index([symbol])
+}
+
+model ClosedTrade {
+  id              String   @id
+  symbol          String
+  assetClass      String
+  side            String
+  entryPrice      Float
+  exitPrice       Float
+  quantity        Float
+  notionalUsd     Float
+  leverage        Int
+  riskReward      Float
+  grossPnlUsd     Float
+  feeUsd          Float
+  realizedPnlUsd  Float
+  realizedPnlPct  Float
+  closeReason     String
+  confluenceScore Int
+  horizon         String
+  source          String
+  validationMode  String
+  pillarSnapshot  Json?
+  triggers        String[] @default([])
+  reason          String
+  durationMs      Int
+  openedAt        BigInt
+  closedAt        BigInt
+
+  @@index([symbol])
+  @@index([closedAt(sort: Desc)])
+}
+
+model ExecutionLog {
+  id              String   @id
+  timestamp       BigInt
+  symbol          String
+  assetClass      String
+  side            String
+  eventType       String
+  validationMode  String
+  entryPrice      Float?
+  exitPrice       Float?
+  stopLoss        Float?
+  takeProfit      Float?
+  notionalUsd     Float?
+  realizedPnlUsd  Float?
+  confluenceScore Int
+  horizon         String
+  pillarSnapshot  Json?
+  triggers        String[] @default([])
+  note            String
+
+  @@index([symbol])
+  @@index([timestamp(sort: Desc)])
+}
+
+model PendingOpportunity {
+  id                   String   @id
+  symbol               String
+  assetClass           String
+  feedSource           String
+  direction            String
+  grade                String
+  score                Int
+  horizon              String
+  decimals             Int
+  entryPrice           Float
+  stopLoss             Float
+  tp1                  Float
+  tp2                  Float
+  tp3                  Float
+  riskReward           Float
+  suggestedNotionalUsd Float
+  riskPct              Float
+  narrative            String
+  triggers             String[] @default([])
+  pillarSnapshot       Json
+  orderStatus          String
+  telegramStatus       String
+  detectedAt           BigInt
+  expiresAt            BigInt
+  decidedAt            BigInt?
+  decisionNote         String?
+
+  @@index([orderStatus])
+  @@index([detectedAt(sort: Desc)])
+}
+
+model TelegramLog {
+  id          String  @id
+  timestamp   BigInt
+  symbol      String
+  direction   String
+  grade       String
+  score       Int
+  horizon     String
+  status      String
+  message     String
+  errorDetail String?
+  triggerType String
+
+  @@index([timestamp(sort: Desc)])
+}

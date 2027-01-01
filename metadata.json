@@ -1,0 +1,6 @@
+{
+  "name": "ApexFlow",
+  "description": "Terminal d'orchestration trading institutionnel et futures combinant Order Flow, Carnet d'ordres (DOM), Footprint, CVD et IPDA/ICT avec scanner de volatilité Crypto & Forex, Paper Trading et alertes Telegram automatisées.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
